@@ -81,6 +81,6 @@ So if you read Japanese braille, please try it and tell me how it does. I still 
 
 ## Where it ended up
 
-I opened that MOMO issue to ask for one crate on crates.io. Three weeks later, there are two, `momors-braille` is up to 0.14.7, and the format crate reads a bunch of stuff I'd been working around. Paperback's Japanese braille support is merged and will be in the release after 1.2.
+I opened that MOMO issue to ask for one crate on crates.io. Three weeks later, there are two, `momors-braille` is up to 0.14.7, and `momors-braille-format` is on 0.15.2 and reads a bunch of stuff I'd been working around. Paperback's Japanese braille support is merged and will be in the release after 1.2.
 
 All because someone wanted to read their books in Paperback. I fucking love open source.
