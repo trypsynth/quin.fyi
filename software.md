@@ -16,11 +16,7 @@ See what each app on your Android phone is built with, such as Flutter, React Na
 
 Android 8.0 or later. Download the APK on your phone and open it to install it. You might need to allow your browser or file manager to install apps first.
 
-<ul data-download-repo="appstats">
-<li><a href="https://github.com/trypsynth/appstats/releases/download/v0.1.0/appstats-0.1.0.apk">Appstats for Android (APK)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/appstats)
+{% include "downloads.liquid" app: "appstats" %}
 
 ## Command-line tools
 
@@ -32,18 +28,7 @@ Count the code, comment, and blank lines in a project, by language. Codestats fo
 
 The command is `cs`. Run it in a folder to count everything in it, or follow it with the files and folders to count.
 
-<ul data-download-repo="codestats">
-<li><a href="https://github.com/trypsynth/codestats/releases/latest/download/cs-x86_64-pc-windows-gnu.exe">Codestats for Windows (x64)</a></li>
-<li><a href="https://github.com/trypsynth/codestats/releases/latest/download/cs-aarch64-pc-windows-gnullvm.exe">Codestats for Windows (ARM64)</a></li>
-<li><a href="https://github.com/trypsynth/codestats/releases/latest/download/cs-aarch64-apple-darwin">Codestats for macOS (Apple Silicon)</a></li>
-<li><a href="https://github.com/trypsynth/codestats/releases/latest/download/cs-x86_64-apple-darwin">Codestats for macOS (Intel)</a></li>
-<li><a href="https://github.com/trypsynth/codestats/releases/latest/download/cs-x86_64-unknown-linux-gnu">Codestats for Linux (x64)</a></li>
-<li><a href="https://github.com/trypsynth/codestats/releases/latest/download/cs-aarch64-unknown-linux-gnu">Codestats for Linux (ARM64)</a></li>
-<li><a href="https://github.com/trypsynth/codestats/releases/latest/download/cs-x86_64-unknown-linux-musl">Codestats for Linux (x64, static)</a></li>
-<li><a href="https://github.com/trypsynth/codestats/releases/latest/download/cs-aarch64-unknown-linux-musl">Codestats for Linux (ARM64, static)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/codestats)
+{% include "downloads.liquid" app: "codestats" %}
 
 ### Gitkeep
 
@@ -51,16 +36,7 @@ Keep a local archive of accounts on GitHub, GitLab, Forgejo, and Gitea. Give Git
 
 Run `gitkeep init` to choose where the archive goes, and `gitkeep login` to add a GitHub access token. Then run `gitkeep add` followed by a user or organization name, and `gitkeep sync` whenever you want to update everything.
 
-<ul data-download-repo="gitkeep">
-<li><a href="https://github.com/trypsynth/gitkeep/releases/latest/download/gitkeep-x86_64-pc-windows-gnu.exe">Gitkeep for Windows (x64)</a></li>
-<li><a href="https://github.com/trypsynth/gitkeep/releases/latest/download/gitkeep-aarch64-pc-windows-gnullvm.exe">Gitkeep for Windows (ARM64)</a></li>
-<li><a href="https://github.com/trypsynth/gitkeep/releases/latest/download/gitkeep-aarch64-apple-darwin">Gitkeep for macOS (Apple Silicon)</a></li>
-<li><a href="https://github.com/trypsynth/gitkeep/releases/latest/download/gitkeep-x86_64-apple-darwin">Gitkeep for macOS (Intel)</a></li>
-<li><a href="https://github.com/trypsynth/gitkeep/releases/latest/download/gitkeep-x86_64-unknown-linux-musl">Gitkeep for Linux (x64)</a></li>
-<li><a href="https://github.com/trypsynth/gitkeep/releases/latest/download/gitkeep-aarch64-unknown-linux-musl">Gitkeep for Linux (ARM64)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/gitkeep)
+{% include "downloads.liquid" app: "gitkeep" %}
 
 ### Podfeed
 
@@ -68,16 +44,7 @@ Get the RSS feed URL of a podcast from its Apple Podcasts link, so you can follo
 
 Run `podfeed` followed by one or more Apple Podcasts links, and it prints the feed URL for each one.
 
-<ul data-download-repo="podfeed">
-<li><a href="https://github.com/trypsynth/podfeed/releases/latest/download/podfeed-x86_64-windows-gnu.exe">Podfeed for Windows (x64)</a></li>
-<li><a href="https://github.com/trypsynth/podfeed/releases/latest/download/podfeed-aarch64-windows-gnu.exe">Podfeed for Windows (ARM64)</a></li>
-<li><a href="https://github.com/trypsynth/podfeed/releases/latest/download/podfeed-aarch64-macos">Podfeed for macOS (Apple Silicon)</a></li>
-<li><a href="https://github.com/trypsynth/podfeed/releases/latest/download/podfeed-x86_64-macos">Podfeed for macOS (Intel)</a></li>
-<li><a href="https://github.com/trypsynth/podfeed/releases/latest/download/podfeed-x86_64-linux-musl">Podfeed for Linux (x64)</a></li>
-<li><a href="https://github.com/trypsynth/podfeed/releases/latest/download/podfeed-aarch64-linux-musl">Podfeed for Linux (ARM64)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/podfeed)
+{% include "downloads.liquid" app: "podfeed" %}
 
 ### Scriptview
 
@@ -85,16 +52,7 @@ Read the source code of compiled AppleScript files (`.scpt`) on Windows, macOS, 
 
 Run `scriptview` followed by the script's file name. You can also give it a script bundle (`.scptd`) or an applet (`.app`). Scriptview comes in an archive: extract it, and the program inside is already called `scriptview`.
 
-<ul data-download-repo="scriptview">
-<li><a href="https://github.com/trypsynth/scriptview/releases/download/v0.4.0/scriptview-v0.4.0-windows-amd64.zip">Scriptview for Windows (x64)</a></li>
-<li><a href="https://github.com/trypsynth/scriptview/releases/download/v0.4.0/scriptview-v0.4.0-windows-arm64.zip">Scriptview for Windows (ARM64)</a></li>
-<li><a href="https://github.com/trypsynth/scriptview/releases/download/v0.4.0/scriptview-v0.4.0-darwin-arm64.tar.gz">Scriptview for macOS (Apple Silicon)</a></li>
-<li><a href="https://github.com/trypsynth/scriptview/releases/download/v0.4.0/scriptview-v0.4.0-darwin-amd64.tar.gz">Scriptview for macOS (Intel)</a></li>
-<li><a href="https://github.com/trypsynth/scriptview/releases/download/v0.4.0/scriptview-v0.4.0-linux-amd64.tar.gz">Scriptview for Linux (x64)</a></li>
-<li><a href="https://github.com/trypsynth/scriptview/releases/download/v0.4.0/scriptview-v0.4.0-linux-arm64.tar.gz">Scriptview for Linux (ARM64)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/scriptview)
+{% include "downloads.liquid" app: "scriptview" %}
 
 ### Txt2img
 
@@ -102,16 +60,7 @@ Draw text onto an image from the command line, without AI. You can set the image
 
 Run `txt2img` followed by the text in quotes. It saves `image.png` unless you give another name with `-o`, and `txt2img --help` lists every option.
 
-<ul data-download-repo="txt2img">
-<li><a href="https://github.com/trypsynth/txt2img/releases/latest/download/txt2img-x86_64-windows-gnu.exe">Txt2img for Windows (x64)</a></li>
-<li><a href="https://github.com/trypsynth/txt2img/releases/latest/download/txt2img-aarch64-windows-gnu.exe">Txt2img for Windows (ARM64)</a></li>
-<li><a href="https://github.com/trypsynth/txt2img/releases/latest/download/txt2img-aarch64-macos">Txt2img for macOS (Apple Silicon)</a></li>
-<li><a href="https://github.com/trypsynth/txt2img/releases/latest/download/txt2img-x86_64-macos">Txt2img for macOS (Intel)</a></li>
-<li><a href="https://github.com/trypsynth/txt2img/releases/latest/download/txt2img-x86_64-linux-musl">Txt2img for Linux (x64)</a></li>
-<li><a href="https://github.com/trypsynth/txt2img/releases/latest/download/txt2img-aarch64-linux-musl">Txt2img for Linux (ARM64)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/txt2img)
+{% include "downloads.liquid" app: "txt2img" %}
 
 ## macOS
 
@@ -123,11 +72,7 @@ Give sighted people the same protection from sensitive content that Apple gives 
 
 macOS 14 or later. Unzip the download and open EqualPhoto.
 
-<ul data-download-repo="equalphoto">
-<li><a href="https://github.com/trypsynth/EqualPhoto/releases/latest/download/EqualPhoto.zip">EqualPhoto for macOS</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/EqualPhoto)
+{% include "downloads.liquid" app: "equalphoto" %}
 
 ### MacDirStat
 
@@ -135,11 +80,7 @@ See what's taking up space on your Mac, in the spirit of WinDirStat on Windows. 
 
 macOS 15 or later. Unzip the download and move MacDirStat to your Applications folder. To scan everything, give it Full Disk Access in System Settings, under Privacy & Security. Without it, protected folders show as empty.
 
-<ul data-download-repo="macdirstat">
-<li><a href="https://github.com/trypsynth/MacDirStat/releases/latest/download/MacDirStat.zip">MacDirStat for macOS</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/MacDirStat)
+{% include "downloads.liquid" app: "macdirstat" %}
 
 ## Hammerspoon spoons
 
@@ -151,31 +92,19 @@ To set them up, install Hammerspoon 2 from its [releases page](https://github.co
 
 Press Control+Shift+V to hear the frontmost app's name, bundle ID, version, and the path it's running from.
 
-```js
-hs.spoons.use("AppInfo", { source: "trypsynth/App-Info", hotkeys: "default" })
-```
-
-[Source code](https://github.com/trypsynth/App-Info)
+{% include "spoon.liquid" name: "AppInfo", repo: "App-Info" %}
 
 ### Audioswitch
 
 Switch audio devices from anywhere. Control+Shift+[ and Control+Shift+] cycle through your output devices, and adding Command cycles through your input devices. Control+Shift+M mutes or unmutes your microphone, and Control+Shift+L speaks the current output device and its volume, then lists the others. Add Command to hear about input devices instead.
 
-```js
-hs.spoons.use("Audioswitch", { source: "trypsynth/audioswitch", hotkeys: "default" })
-```
-
-[Source code](https://github.com/trypsynth/audioswitch)
+{% include "spoon.liquid" name: "Audioswitch", repo: "audioswitch" %}
 
 ### Basespoon
 
 Encode text as Base64 with Control+Command+B, and decode it with Control+Command+Shift+B.
 
-```js
-hs.spoons.use("Basespoon", { source: "trypsynth/Basespoon", hotkeys: "default" })
-```
-
-[Source code](https://github.com/trypsynth/Basespoon)
+{% include "spoon.liquid" name: "Basespoon", repo: "Basespoon" %}
 
 ### Linguist
 
@@ -183,61 +112,37 @@ Translate text fully offline, with macOS's own on-device translation. Nothing yo
 
 First download the languages you need in System Settings, under General, Language & Region, and Translation Languages.
 
-```js
-hs.spoons.use("Linguist", { source: "trypsynth/linguist", hotkeys: "default" })
-```
-
-[Source code](https://github.com/trypsynth/linguist)
+{% include "spoon.liquid" name: "Linguist", repo: "linguist" %}
 
 ### MenuExt
 
 Hear your menu bar extras without hunting for them. Option+Shift+1 through 0 speaks the extra in that slot, counted from the left, with its current value where macOS gives one, such as "Battery, 76%."
 
-```js
-hs.spoons.use("MenuExt", { source: "trypsynth/menuext", hotkeys: "default" })
-```
-
-[Source code](https://github.com/trypsynth/menuext)
+{% include "spoon.liquid" name: "MenuExt", repo: "menuext" %}
 
 ### Obj Info
 
 Press Control+Shift+F1 to see every accessibility attribute of the focused element, in a text field you can read through.
 
-```js
-hs.spoons.use("ObjInfo", { source: "trypsynth/Obj-Info", hotkeys: "default" })
-```
-
-[Source code](https://github.com/trypsynth/Obj-Info)
+{% include "spoon.liquid" name: "ObjInfo", repo: "Obj-Info" %}
 
 ### Position Info
 
 Press Control+Shift+P to hear your position in a text field, table, or list. Hammerspoon also needs permission to control System Events for this one.
 
-```js
-hs.spoons.use("PositionInfo", { source: "trypsynth/Position-Info", hotkeys: "default" })
-```
-
-[Source code](https://github.com/trypsynth/Position-Info)
+{% include "spoon.liquid" name: "PositionInfo", repo: "Position-Info" %}
 
 ### Recmon
 
 Hear system info by pressing Control+Shift and a number: 1 for CPU load, 2 for RAM and swap, 3 for drive space, 4 for the macOS version, 5 for uptime, 6 for battery (including AirPods and other Bluetooth devices), 7 and 8 for your output and input devices, 9 for the clipboard, and 0 for the five processes using the most CPU.
 
-```js
-hs.spoons.use("recmon", { source: "trypsynth/recmon", hotkeys: "default" })
-```
-
-[Source code](https://github.com/trypsynth/recmon)
+{% include "spoon.liquid" name: "recmon", repo: "recmon" %}
 
 ### Speechrec
 
 Record everything VoiceOver says. Press Control+Shift+F11 to start, and Control+Shift+F12 to stop and copy it all to the clipboard, one phrase per line.
 
-```js
-hs.spoons.use("speechrec", { source: "trypsynth/speechrec", hotkeys: "default" })
-```
-
-[Source code](https://github.com/trypsynth/speechrec)
+{% include "spoon.liquid" name: "speechrec", repo: "speechrec" %}
 
 ## Windows utilities
 
@@ -247,12 +152,7 @@ Turn off Windows annoyances from one small menu. Disable telemetry, ads and sugg
 
 Windows 10 or later. Run the file and accept the administrator prompt. Press a number to open a category, then press an option's number to switch it. Fastwin works well with screen readers.
 
-<ul data-download-repo="fastwin">
-<li><a href="https://github.com/trypsynth/fastwin/releases/latest/download/fastwin-x64.exe">Fastwin for Windows (x64)</a></li>
-<li><a href="https://github.com/trypsynth/fastwin/releases/latest/download/fastwin-arm64.exe">Fastwin for Windows (ARM64)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/fastwin)
+{% include "downloads.liquid" app: "fastwin" %}
 
 ### Micstate
 
@@ -260,25 +160,13 @@ Press Control+Alt+Shift+M to hear if your microphone is muted. Micstate uses you
 
 Windows 10 or later. Download and run the file. To close Micstate, right-click its tray icon and select Exit.
 
-<ul id="micstate-downloads" data-download-repo="micstate">
-<li><a href="https://github.com/trypsynth/micstate/releases/latest/download/micstate-x64.exe">Micstate for Windows (x64)</a></li>
-<li><a href="https://github.com/trypsynth/micstate/releases/latest/download/micstate-arm64.exe">Micstate for Windows (ARM64)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/micstate)
+{% include "downloads.liquid" app: "micstate" %}
 
 ### Taskmon
 
 A small task manager for Windows. View running programs and system resource use, end processes, and control services.
 
-<ul data-download-repo="taskmon">
-<li><a href="https://github.com/trypsynth/taskmon/releases/latest/download/taskmon-setup-x64.exe">Taskmon installer (x64)</a></li>
-<li><a href="https://github.com/trypsynth/taskmon/releases/latest/download/taskmon-setup-arm64.exe">Taskmon installer (ARM64)</a></li>
-<li><a href="https://github.com/trypsynth/taskmon/releases/latest/download/taskmon-x64.zip">Taskmon portable (x64)</a></li>
-<li><a href="https://github.com/trypsynth/taskmon/releases/latest/download/taskmon-arm64.zip">Taskmon portable (ARM64)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/taskmon)
+{% include "downloads.liquid" app: "taskmon" %}
 
 ### TDSR Server
 
@@ -286,12 +174,7 @@ Hear [tdsr](https://github.com/tspivey/tdsr), the console screen reader for macO
 
 Run the file on your Windows PC. It listens on port 64111, or on a port you give it on the command line. Then point tdsr at it, as the [readme](https://github.com/trypsynth/tdsr-server#usage) explains. To close TDSR Server, right-click its tray icon and select Quit.
 
-<ul data-download-repo="tdsr-server">
-<li><a href="https://github.com/trypsynth/tdsr-server/releases/latest/download/tdsr-server-x64.exe">TDSR Server for Windows (x64)</a></li>
-<li><a href="https://github.com/trypsynth/tdsr-server/releases/latest/download/tdsr-server-arm64.exe">TDSR Server for Windows (ARM64)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/tdsr-server)
+{% include "downloads.liquid" app: "tdsr-server" %}
 
 ### Uphide
 
@@ -299,11 +182,6 @@ Hide a Windows update that causes problems, such as a driver update. You can als
 
 Run the file, accept the administrator prompt, and choose which updates to hide or restore.
 
-<ul data-download-repo="uphide">
-<li><a href="https://github.com/trypsynth/uphide/releases/latest/download/uphide-x64.exe">Uphide for Windows (x64)</a></li>
-<li><a href="https://github.com/trypsynth/uphide/releases/latest/download/uphide-arm64.exe">Uphide for Windows (ARM64)</a></li>
-</ul>
-
-[Source code](https://github.com/trypsynth/uphide)
+{% include "downloads.liquid" app: "uphide" %}
 
 <script src="/js/downloads.js" defer></script>

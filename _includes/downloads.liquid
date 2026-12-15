@@ -1,0 +1,25 @@
+{%- comment -%}A download list and source link for one program, from _data/downloads.yml.
+Pass app, the program's key there. js/downloads.js adds the download counts.{%- endcomment -%}
+{%- assign info = site.data.downloads[app] -%}
+{%- if info contains "repo" -%}
+{%- assign repo = info.repo -%}
+{%- else -%}
+{%- assign repo = app -%}
+{%- endif -%}
+{%- if info contains "tag" -%}
+{%- capture base %}https://github.com/trypsynth/{{ repo }}/releases/download/{{ info.tag }}/{% endcapture -%}
+{%- else -%}
+{%- capture base %}https://github.com/trypsynth/{{ repo }}/releases/latest/download/{% endcapture -%}
+{%- endif -%}
+{%- if info contains "label" -%}
+{%- assign label = info.label -%}
+{%- else -%}
+{%- capture label %}{{ info.name }} for{% endcapture -%}
+{%- endif -%}
+<ul data-download-repo="{{ app }}">
+{% for file in info.files -%}
+<li><a href="{{ base }}{{ file[0] }}">{{ label }} {{ file[1] }}</a></li>
+{% endfor -%}
+</ul>
+
+[Source code](https://github.com/trypsynth/{{ repo }})

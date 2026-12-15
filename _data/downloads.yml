@@ -1,0 +1,108 @@
+# Download lists for the software page, used by _includes/downloads.liquid.
+# Each key is the GitHub repo name in lowercase, which js/downloads.js needs; give repo
+# when the real name differs. Links point at the latest release unless tag is set.
+# Each file is [asset name, platform], and is labeled "<name> for <platform>", or
+# "<label> <platform>" when label is set instead of name.
+
+appstats:
+  name: Appstats
+  tag: v0.1.0
+  files:
+    - [appstats-0.1.0.apk, "Android (APK)"]
+
+codestats:
+  name: Codestats
+  files:
+    - [cs-x86_64-pc-windows-gnu.exe, "Windows (x64)"]
+    - [cs-aarch64-pc-windows-gnullvm.exe, "Windows (ARM64)"]
+    - [cs-aarch64-apple-darwin, "macOS (Apple Silicon)"]
+    - [cs-x86_64-apple-darwin, "macOS (Intel)"]
+    - [cs-x86_64-unknown-linux-gnu, "Linux (x64)"]
+    - [cs-aarch64-unknown-linux-gnu, "Linux (ARM64)"]
+    - [cs-x86_64-unknown-linux-musl, "Linux (x64, static)"]
+    - [cs-aarch64-unknown-linux-musl, "Linux (ARM64, static)"]
+
+gitkeep:
+  name: Gitkeep
+  files:
+    - [gitkeep-x86_64-pc-windows-gnu.exe, "Windows (x64)"]
+    - [gitkeep-aarch64-pc-windows-gnullvm.exe, "Windows (ARM64)"]
+    - [gitkeep-aarch64-apple-darwin, "macOS (Apple Silicon)"]
+    - [gitkeep-x86_64-apple-darwin, "macOS (Intel)"]
+    - [gitkeep-x86_64-unknown-linux-musl, "Linux (x64)"]
+    - [gitkeep-aarch64-unknown-linux-musl, "Linux (ARM64)"]
+
+podfeed:
+  name: Podfeed
+  files:
+    - [podfeed-x86_64-windows-gnu.exe, "Windows (x64)"]
+    - [podfeed-aarch64-windows-gnu.exe, "Windows (ARM64)"]
+    - [podfeed-aarch64-macos, "macOS (Apple Silicon)"]
+    - [podfeed-x86_64-macos, "macOS (Intel)"]
+    - [podfeed-x86_64-linux-musl, "Linux (x64)"]
+    - [podfeed-aarch64-linux-musl, "Linux (ARM64)"]
+
+scriptview:
+  name: Scriptview
+  tag: v0.4.0
+  files:
+    - [scriptview-v0.4.0-windows-amd64.zip, "Windows (x64)"]
+    - [scriptview-v0.4.0-windows-arm64.zip, "Windows (ARM64)"]
+    - [scriptview-v0.4.0-darwin-arm64.tar.gz, "macOS (Apple Silicon)"]
+    - [scriptview-v0.4.0-darwin-amd64.tar.gz, "macOS (Intel)"]
+    - [scriptview-v0.4.0-linux-amd64.tar.gz, "Linux (x64)"]
+    - [scriptview-v0.4.0-linux-arm64.tar.gz, "Linux (ARM64)"]
+
+txt2img:
+  name: Txt2img
+  files:
+    - [txt2img-x86_64-windows-gnu.exe, "Windows (x64)"]
+    - [txt2img-aarch64-windows-gnu.exe, "Windows (ARM64)"]
+    - [txt2img-aarch64-macos, "macOS (Apple Silicon)"]
+    - [txt2img-x86_64-macos, "macOS (Intel)"]
+    - [txt2img-x86_64-linux-musl, "Linux (x64)"]
+    - [txt2img-aarch64-linux-musl, "Linux (ARM64)"]
+
+equalphoto:
+  name: EqualPhoto
+  repo: EqualPhoto
+  files:
+    - [EqualPhoto.zip, "macOS"]
+
+macdirstat:
+  name: MacDirStat
+  repo: MacDirStat
+  files:
+    - [MacDirStat.zip, "macOS"]
+
+fastwin:
+  name: Fastwin
+  files:
+    - [fastwin-x64.exe, "Windows (x64)"]
+    - [fastwin-arm64.exe, "Windows (ARM64)"]
+
+micstate:
+  name: Micstate
+  files:
+    - [micstate-x64.exe, "Windows (x64)"]
+    - [micstate-arm64.exe, "Windows (ARM64)"]
+
+taskmon:
+  label: Taskmon
+  files:
+    - [taskmon-setup-x64.exe, "installer (x64)"]
+    - [taskmon-setup-arm64.exe, "installer (ARM64)"]
+    - [taskmon-x64.zip, "portable (x64)"]
+    - [taskmon-arm64.zip, "portable (ARM64)"]
+
+tdsr-server:
+  name: TDSR Server
+  files:
+    - [tdsr-server-x64.exe, "Windows (x64)"]
+    - [tdsr-server-arm64.exe, "Windows (ARM64)"]
+
+uphide:
+  name: Uphide
+  files:
+    - [uphide-x64.exe, "Windows (x64)"]
+    - [uphide-arm64.exe, "Windows (ARM64)"]
