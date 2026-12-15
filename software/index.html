@@ -29,12 +29,12 @@
 					
 						
 						
-							<li><a href="/software" aria-current="page">Software</a></li>
+							<li><a href="/posts">Posts</a></li>
 						
 					
 						
 						
-							<li><a href="/about">About</a></li>
+							<li><a href="/software" aria-current="page">Software</a></li>
 						
 					
 				</ul>
@@ -47,16 +47,16 @@
 <p>Programs I've made, mostly for my own use. They're all free, and each one links to its source code on GitHub.</p>
 <h2>Android</h2>
 <h3>Appstats</h3>
-<p>See what each app on your Android phone is built with, such as Flutter, React Native, Jetpack Compose or Unity, and how sure Appstats is about it. Each app also shows its SDK versions, size, install and update dates, signing certificate, and every permission it asks for, in Android's own words. Appstats is made for TalkBack first.</p>
+<p>See what each app on your Android phone is built with, such as Flutter, React Native, Jetpack Compose, or Unity, and how sure Appstats is about it. Each app also shows its SDK versions, size, install and update dates, signing certificate, and every permission it asks for, in Android's own words. Appstats is made for TalkBack first.</p>
 <p>Android 8.0 or later. Download the APK on your phone and open it to install it. You might need to allow your browser or file manager to install apps first.</p>
 <ul data-download-repo="appstats">
 <li><a href="https://github.com/trypsynth/appstats/releases/download/v0.1.0/appstats-0.1.0.apk">Appstats for Android (APK)</a></li>
 </ul>
 <p><a href="https://github.com/trypsynth/appstats">Source code</a></p>
 <h2>Command-line tools</h2>
-<p>These run on Windows, macOS and Linux. Download the file for your system, rename it to the tool's name (with <code>.exe</code> on the end on Windows), and put it in a folder on your PATH. On macOS and Linux, make it executable first with <code>chmod +x</code>.</p>
+<p>These run on Windows, macOS, and Linux. Download the file for your system, rename it to the tool's name (with <code>.exe</code> on the end on Windows), and put it in a folder on your PATH. On macOS and Linux, make it executable first with <code>chmod +x</code>.</p>
 <h3>Codestats</h3>
-<p>Count the code, comment and blank lines in a project, by language. Codestats follows <code>.gitignore</code> files, skips generated files such as lockfiles, and counts code inside other files by that code's own language, such as scripts in HTML pages or code blocks in Markdown. It can print its report as text, JSON, CSV, TSV, Markdown or HTML.</p>
+<p>Count the code, comment, and blank lines in a project, by language. Codestats follows <code>.gitignore</code> files, skips generated files such as lockfiles, and counts code inside other files by that code's own language, such as scripts in HTML pages or code blocks in Markdown. It can print its report as text, JSON, CSV, TSV, Markdown, or HTML.</p>
 <p>The command is <code>cs</code>. Run it in a folder to count everything in it, or follow it with the files and folders to count.</p>
 <ul data-download-repo="codestats">
 <li><a href="https://github.com/trypsynth/codestats/releases/latest/download/cs-x86_64-pc-windows-gnu.exe">Codestats for Windows (x64)</a></li>
@@ -70,7 +70,7 @@
 </ul>
 <p><a href="https://github.com/trypsynth/codestats">Source code</a></p>
 <h3>Gitkeep</h3>
-<p>Keep a local archive of accounts on GitHub, GitLab, Forgejo and Gitea. Give Gitkeep the users or organizations to keep, and it clones every one of their repositories, then brings them all up to date each time you sync.</p>
+<p>Keep a local archive of accounts on GitHub, GitLab, Forgejo, and Gitea. Give Gitkeep the users or organizations to keep, and it clones every one of their repositories, then brings them all up to date each time you sync.</p>
 <p>Run <code>gitkeep init</code> to choose where the archive goes, and <code>gitkeep login</code> to add a GitHub access token. Then run <code>gitkeep add</code> followed by a user or organization name, and <code>gitkeep sync</code> whenever you want to update everything.</p>
 <ul data-download-repo="gitkeep">
 <li><a href="https://github.com/trypsynth/gitkeep/releases/latest/download/gitkeep-x86_64-pc-windows-gnu.exe">Gitkeep for Windows (x64)</a></li>
@@ -94,7 +94,7 @@
 </ul>
 <p><a href="https://github.com/trypsynth/podfeed">Source code</a></p>
 <h3>Scriptview</h3>
-<p>Read the source code of compiled AppleScript files (<code>.scpt</code>) on Windows, macOS or Linux, without needing a Mac. Scriptview prints the same thing that Apple's <code>osadecompile</code> prints. It also reads run-only scripts, JavaScript for Automation scripts, and classic Mac OS scripts back to 1993.</p>
+<p>Read the source code of compiled AppleScript files (<code>.scpt</code>) on Windows, macOS, or Linux, without needing a Mac. Scriptview prints the same thing that Apple's <code>osadecompile</code> prints. It also reads run-only scripts, JavaScript for Automation scripts, and classic Mac OS scripts back to 1993.</p>
 <p>Run <code>scriptview</code> followed by the script's file name. You can also give it a script bundle (<code>.scptd</code>) or an applet (<code>.app</code>). Scriptview comes in an archive: extract it, and the program inside is already called <code>scriptview</code>.</p>
 <ul data-download-repo="scriptview">
 <li><a href="https://github.com/trypsynth/scriptview/releases/download/v0.4.0/scriptview-v0.4.0-windows-amd64.zip">Scriptview for Windows (x64)</a></li>
@@ -117,6 +117,22 @@
 <li><a href="https://github.com/trypsynth/txt2img/releases/latest/download/txt2img-aarch64-linux-musl">Txt2img for Linux (ARM64)</a></li>
 </ul>
 <p><a href="https://github.com/trypsynth/txt2img">Source code</a></p>
+<h2>macOS</h2>
+<p>These run on Apple Silicon and Intel Macs, and work well with VoiceOver.</p>
+<h3>EqualPhoto</h3>
+<p>Give sighted people the same protection from sensitive content that Apple gives blind people. Open, drop, or paste an image, and EqualPhoto puts a black bar over every face, person, animal, barcode, and line of text it finds, then tells you it can't display the image because it may contain sensitive content. There are four sensitivity levels, from Lenient up to Cupertino, which blacks out the whole image. <a href="/posts/equalphoto.html">Why I made it</a>.</p>
+<p>macOS 14 or later. Unzip the download and open EqualPhoto.</p>
+<ul data-download-repo="equalphoto">
+<li><a href="https://github.com/trypsynth/EqualPhoto/releases/latest/download/EqualPhoto.zip">EqualPhoto for macOS</a></li>
+</ul>
+<p><a href="https://github.com/trypsynth/EqualPhoto">Source code</a></p>
+<h3>MacDirStat</h3>
+<p>See what's taking up space on your Mac, in the spirit of WinDirStat on Windows. Pick a drive, press Go, and MacDirStat shows a tree of everything on it, sorted by size.</p>
+<p>macOS 15 or later. Unzip the download and move MacDirStat to your Applications folder. To scan everything, give it Full Disk Access in System Settings, under Privacy &amp; Security. Without it, protected folders show as empty.</p>
+<ul data-download-repo="macdirstat">
+<li><a href="https://github.com/trypsynth/MacDirStat/releases/latest/download/MacDirStat.zip">MacDirStat for macOS</a></li>
+</ul>
+<p><a href="https://github.com/trypsynth/MacDirStat">Source code</a></p>
 <h2>Windows utilities</h2>
 <h3>Fastwin</h3>
 <p>Turn off Windows annoyances from one small menu. Disable telemetry, ads and suggested apps, OneDrive, and Bing results in Start search. Control when Windows Update installs and restarts, and fix File Explorer defaults such as hidden file extensions. Each option says whether it's on or off, and choosing it switches it.</p>
@@ -144,7 +160,7 @@
 </ul>
 <p><a href="https://github.com/trypsynth/taskmon">Source code</a></p>
 <h3>TDSR Server</h3>
-<p>Hear <a href="https://github.com/tspivey/tdsr">tdsr</a>, the console screen reader for macOS and Linux, through your Windows screen reader. Run tdsr on another computer, such as a Linux server you connect to over SSH, and TDSR Server speaks it through NVDA, JAWS or another screen reader, or a Windows voice if no screen reader is running.</p>
+<p>Hear <a href="https://github.com/tspivey/tdsr">tdsr</a>, the console screen reader for macOS and Linux, through your Windows screen reader. Run tdsr on another computer, such as a Linux server you connect to over SSH, and TDSR Server speaks it through NVDA, JAWS, or another screen reader, or a Windows voice if no screen reader is running.</p>
 <p>Run the file on your Windows PC. It listens on port 64111, or on a port you give it on the command line. Then point tdsr at it, as the <a href="https://github.com/trypsynth/tdsr-server#usage">readme</a> explains. To close TDSR Server, right-click its tray icon and select Quit.</p>
 <ul data-download-repo="tdsr-server">
 <li><a href="https://github.com/trypsynth/tdsr-server/releases/latest/download/tdsr-server-x64.exe">TDSR Server for Windows (x64)</a></li>
