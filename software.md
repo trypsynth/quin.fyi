@@ -141,6 +141,104 @@ macOS 15 or later. Unzip the download and move MacDirStat to your Applications f
 
 [Source code](https://github.com/trypsynth/MacDirStat)
 
+## Hammerspoon spoons
+
+Small add-ons for [Hammerspoon 2](https://www.hammerspoon.org/2/) that put tools for the Mac on global hotkeys. Most of them speak through VoiceOver, or the system voice if VoiceOver isn't running.
+
+To set them up, install Hammerspoon 2 from its [releases page](https://github.com/Hammerspoon/Hammerspoon2/releases/latest), or with Homebrew by running `brew install --cask hammerspoon/tap/hammerspoon2`. Open it and give it Accessibility permission. If you use VoiceOver, also open VoiceOver Utility with VO-F8, go to General, and check "Allow VoiceOver to be controlled with AppleScript." Then add a spoon's line to your `init.js`, reload your configuration, and allow Hammerspoon to control VoiceOver when macOS asks. Each spoon's readme explains how to change its hotkeys.
+
+### App Info
+
+Press Control+Shift+V to hear the frontmost app's name, bundle ID, version, and the path it's running from.
+
+```js
+hs.spoons.use("AppInfo", { source: "trypsynth/App-Info", hotkeys: "default" })
+```
+
+[Source code](https://github.com/trypsynth/App-Info)
+
+### Audioswitch
+
+Switch audio devices from anywhere. Control+Shift+[ and Control+Shift+] cycle through your output devices, and adding Command cycles through your input devices. Control+Shift+M mutes or unmutes your microphone, and Control+Shift+L speaks the current output device and its volume, then lists the others. Add Command to hear about input devices instead.
+
+```js
+hs.spoons.use("Audioswitch", { source: "trypsynth/audioswitch", hotkeys: "default" })
+```
+
+[Source code](https://github.com/trypsynth/audioswitch)
+
+### Basespoon
+
+Encode text as Base64 with Control+Command+B, and decode it with Control+Command+Shift+B.
+
+```js
+hs.spoons.use("Basespoon", { source: "trypsynth/Basespoon", hotkeys: "default" })
+```
+
+[Source code](https://github.com/trypsynth/Basespoon)
+
+### Linguist
+
+Translate text fully offline, with macOS's own on-device translation. Nothing you translate leaves your Mac, and there's no API key to set up. Control+Shift+T translates the last thing VoiceOver said, Control+Shift+Y translates the clipboard, and Control+Option+Shift+T translates the selected text. Control+Shift+D sets the language to translate into, and Control+Option+Shift+D sets the language to translate from.
+
+First download the languages you need in System Settings, under General, Language & Region, and Translation Languages.
+
+```js
+hs.spoons.use("Linguist", { source: "trypsynth/linguist", hotkeys: "default" })
+```
+
+[Source code](https://github.com/trypsynth/linguist)
+
+### MenuExt
+
+Hear your menu bar extras without hunting for them. Option+Shift+1 through 0 speaks the extra in that slot, counted from the left, with its current value where macOS gives one, such as "Battery, 76%."
+
+```js
+hs.spoons.use("MenuExt", { source: "trypsynth/menuext", hotkeys: "default" })
+```
+
+[Source code](https://github.com/trypsynth/menuext)
+
+### Obj Info
+
+Press Control+Shift+F1 to see every accessibility attribute of the focused element, in a text field you can read through.
+
+```js
+hs.spoons.use("ObjInfo", { source: "trypsynth/Obj-Info", hotkeys: "default" })
+```
+
+[Source code](https://github.com/trypsynth/Obj-Info)
+
+### Position Info
+
+Press Control+Shift+P to hear your position in a text field, table, or list. Hammerspoon also needs permission to control System Events for this one.
+
+```js
+hs.spoons.use("PositionInfo", { source: "trypsynth/Position-Info", hotkeys: "default" })
+```
+
+[Source code](https://github.com/trypsynth/Position-Info)
+
+### Recmon
+
+Hear system info by pressing Control+Shift and a number: 1 for CPU load, 2 for RAM and swap, 3 for drive space, 4 for the macOS version, 5 for uptime, 6 for battery (including AirPods and other Bluetooth devices), 7 and 8 for your output and input devices, 9 for the clipboard, and 0 for the five processes using the most CPU.
+
+```js
+hs.spoons.use("recmon", { source: "trypsynth/recmon", hotkeys: "default" })
+```
+
+[Source code](https://github.com/trypsynth/recmon)
+
+### Speechrec
+
+Record everything VoiceOver says. Press Control+Shift+F11 to start, and Control+Shift+F12 to stop and copy it all to the clipboard, one phrase per line.
+
+```js
+hs.spoons.use("speechrec", { source: "trypsynth/speechrec", hotkeys: "default" })
+```
+
+[Source code](https://github.com/trypsynth/speechrec)
+
 ## Windows utilities
 
 ### Fastwin
