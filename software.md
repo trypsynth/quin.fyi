@@ -12,7 +12,7 @@ Programs I've made, mostly for my own use. They're all free, and each one links 
 
 ### Appstats
 
-See what each app on your Android phone is built with, such as Flutter, React Native, Jetpack Compose or Unity, and how sure Appstats is about it. Each app also shows its SDK versions, size, install and update dates, signing certificate, and every permission it asks for, in Android's own words. Appstats is made for TalkBack first.
+See what each app on your Android phone is built with, such as Flutter, React Native, Jetpack Compose, or Unity, and how sure Appstats is about it. Each app also shows its SDK versions, size, install and update dates, signing certificate, and every permission it asks for, in Android's own words. Appstats is made for TalkBack first.
 
 Android 8.0 or later. Download the APK on your phone and open it to install it. You might need to allow your browser or file manager to install apps first.
 
@@ -24,11 +24,11 @@ Android 8.0 or later. Download the APK on your phone and open it to install it. 
 
 ## Command-line tools
 
-These run on Windows, macOS and Linux. Download the file for your system, rename it to the tool's name (with `.exe` on the end on Windows), and put it in a folder on your PATH. On macOS and Linux, make it executable first with `chmod +x`.
+These run on Windows, macOS, and Linux. Download the file for your system, rename it to the tool's name (with `.exe` on the end on Windows), and put it in a folder on your PATH. On macOS and Linux, make it executable first with `chmod +x`.
 
 ### Codestats
 
-Count the code, comment and blank lines in a project, by language. Codestats follows `.gitignore` files, skips generated files such as lockfiles, and counts code inside other files by that code's own language, such as scripts in HTML pages or code blocks in Markdown. It can print its report as text, JSON, CSV, TSV, Markdown or HTML.
+Count the code, comment, and blank lines in a project, by language. Codestats follows `.gitignore` files, skips generated files such as lockfiles, and counts code inside other files by that code's own language, such as scripts in HTML pages or code blocks in Markdown. It can print its report as text, JSON, CSV, TSV, Markdown, or HTML.
 
 The command is `cs`. Run it in a folder to count everything in it, or follow it with the files and folders to count.
 
@@ -47,7 +47,7 @@ The command is `cs`. Run it in a folder to count everything in it, or follow it 
 
 ### Gitkeep
 
-Keep a local archive of accounts on GitHub, GitLab, Forgejo and Gitea. Give Gitkeep the users or organizations to keep, and it clones every one of their repositories, then brings them all up to date each time you sync.
+Keep a local archive of accounts on GitHub, GitLab, Forgejo, and Gitea. Give Gitkeep the users or organizations to keep, and it clones every one of their repositories, then brings them all up to date each time you sync.
 
 Run `gitkeep init` to choose where the archive goes, and `gitkeep login` to add a GitHub access token. Then run `gitkeep add` followed by a user or organization name, and `gitkeep sync` whenever you want to update everything.
 
@@ -81,7 +81,7 @@ Run `podfeed` followed by one or more Apple Podcasts links, and it prints the fe
 
 ### Scriptview
 
-Read the source code of compiled AppleScript files (`.scpt`) on Windows, macOS or Linux, without needing a Mac. Scriptview prints the same thing that Apple's `osadecompile` prints. It also reads run-only scripts, JavaScript for Automation scripts, and classic Mac OS scripts back to 1993.
+Read the source code of compiled AppleScript files (`.scpt`) on Windows, macOS, or Linux, without needing a Mac. Scriptview prints the same thing that Apple's `osadecompile` prints. It also reads run-only scripts, JavaScript for Automation scripts, and classic Mac OS scripts back to 1993.
 
 Run `scriptview` followed by the script's file name. You can also give it a script bundle (`.scptd`) or an applet (`.app`). Scriptview comes in an archive: extract it, and the program inside is already called `scriptview`.
 
@@ -184,7 +184,7 @@ A small task manager for Windows. View running programs and system resource use,
 
 ### TDSR Server
 
-Hear [tdsr](https://github.com/tspivey/tdsr), the console screen reader for macOS and Linux, through your Windows screen reader. Run tdsr on another computer, such as a Linux server you connect to over SSH, and TDSR Server speaks it through NVDA, JAWS or another screen reader, or a Windows voice if no screen reader is running.
+Hear [tdsr](https://github.com/tspivey/tdsr), the console screen reader for macOS and Linux, through your Windows screen reader. Run tdsr on another computer, such as a Linux server you connect to over SSH, and TDSR Server speaks it through NVDA, JAWS, or another screen reader, or a Windows voice if no screen reader is running.
 
 Run the file on your Windows PC. It listens on port 64111, or on a port you give it on the command line. Then point tdsr at it, as the [readme](https://github.com/trypsynth/tdsr-server#usage) explains. To close TDSR Server, right-click its tray icon and select Quit.
 
