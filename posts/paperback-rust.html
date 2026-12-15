@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	
+	
+	<title>Rewriting Paperback in Rust, mostly by hand &ndash; quin.fyi</title>
+	
+	<meta name="description" content="Paperback started as a C++ app. After six months of memory bugs and vcpkg ports, I rewrote its core in Rust, mostly by hand, and eleven weeks later the last of the C++ was gone." />
+	<meta name="color-scheme" content="light dark" />
+	<link rel="stylesheet" href="/css/site.css" />
+	<link rel="alternate" type="application/rss+xml" title="quin.fyi" href="/rss.xml" />
+	<link rel="alternate" type="application/feed+json" title="quin.fyi" href="/feed.json" />
+</head>
+<body>
+	<header class="site-header">
+		<div class="wrap">
+			<a class="brand" href="/">quin.fyi</a>
+			<nav class="site-nav" aria-label="Main">
+				<ul>
+					
+					
+					
+						
+						
+							<li><a href="/">Home</a></li>
+						
+					
+						
+						
+							<li><a href="/posts">Posts</a></li>
+						
+					
+						
+						
+							<li><a href="/software">Software</a></li>
+						
+					
+				</ul>
+			</nav>
+		</div>
+	</header>
+	<main>
+
+<article>
+	<header>
+		<h1>Rewriting Paperback in Rust, mostly by hand</h1>
+		
+		<p class="meta"><time datetime="2026-12-15">December 15, 2026</time></p>
+		
+	</header>
+	<p><a href="https://paperback.dev">Paperback</a> is my ebook and document reader. It started on May 19, 2025, as a C++ app, with wxWidgets for the interface and vcpkg for its dependencies. Six months later, I rewrote its core in Rust, and eleven weeks after that, there was no C++ left in it at all.</p>
+<p>I rewrote it because I kept shipping memory bugs, and because I like Rust and its tooling a lot more than what C++ has to offer.</p>
+<h2>The use-after-free</h2>
+<p>Here's <code>main_window::open_document</code>, from early June 2025:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">std::unique_ptr&lt;document&gt; doc = par-&gt;</span><span style="color:#8fa1b3;">load</span><span style="color:#c0c5ce;">(path);
+</span><span style="color:#65737e;">// ...
+</span><span style="color:#b48ead;">auto</span><span style="color:#c0c5ce;">* data = </span><span style="color:#b48ead;">new</span><span style="color:#c0c5ce;"> user_data;
+</span><span style="color:#c0c5ce;">data-&gt;</span><span style="color:#bf616a;">textbox </span><span style="color:#c0c5ce;">= content;
+</span><span style="color:#c0c5ce;">data-&gt;</span><span style="color:#bf616a;">par </span><span style="color:#c0c5ce;">= par;
+</span><span style="color:#c0c5ce;">data-&gt;</span><span style="color:#bf616a;">doc </span><span style="color:#c0c5ce;">= doc.</span><span style="color:#8fa1b3;">get</span><span style="color:#c0c5ce;">();
+</span><span style="color:#c0c5ce;">page-&gt;</span><span style="color:#8fa1b3;">SetClientObject</span><span style="color:#c0c5ce;">(data);
+</span><span style="color:#65737e;">// ...
+</span><span style="color:#c0c5ce;">content-&gt;</span><span style="color:#8fa1b3;">SetValue</span><span style="color:#c0c5ce;">(doc-&gt;</span><span style="color:#bf616a;">text_content</span><span style="color:#c0c5ce;">);
+</span></code></pre>
+<p>That's three kinds of ownership in ten lines. <code>doc</code> is a <code>unique_ptr</code>. <code>data</code> is a raw <code>new</code> that <code>SetClientObject</code> hands to wxWidgets, which deletes it when the tab's panel dies. And <code>data-&gt;doc</code> is a raw pointer borrowed from <code>doc</code>, valid only for as long as <code>doc</code> is.</p>
+<p><code>doc</code> is a local, so the document is freed the moment <code>open_document</code> returns, and the tab is left pointing at whatever the allocator puts there next.</p>
+<p>The fix was to make the tab own the document, with a <code>std::unique_ptr&lt;document&gt;</code> in <code>user_data</code> and <code>data-&gt;doc = std::move(doc)</code>. But a moved-from <code>unique_ptr</code> is null, so the <code>doc-&gt;text_content</code> at the bottom went from a use-after-free to a null dereference, and had to read through <code>active_document()</code> instead. All of it compiled fine.</p>
+<p>Here's the same mistake in Rust:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#b48ead;">let</span><span style="color:#c0c5ce;"> doc = parser.</span><span style="color:#96b5b4;">load</span><span style="color:#c0c5ce;">(path)?;
+</span><span style="color:#c0c5ce;">page.</span><span style="color:#96b5b4;">set_data</span><span style="color:#c0c5ce;">(TabData { doc: &amp;doc });
+</span><span style="color:#65737e;">// error[E0597]: `doc` does not live long enough
+</span><span style="color:#c0c5ce;">
+</span><span style="color:#b48ead;">let</span><span style="color:#c0c5ce;"> doc = parser.</span><span style="color:#96b5b4;">load</span><span style="color:#c0c5ce;">(path)?;
+</span><span style="color:#c0c5ce;">page.</span><span style="color:#96b5b4;">set_data</span><span style="color:#c0c5ce;">(TabData { doc });
+</span><span style="color:#c0c5ce;">content.</span><span style="color:#96b5b4;">set_value</span><span style="color:#c0c5ce;">(&amp;doc.text_content);
+</span><span style="color:#65737e;">// error[E0382]: borrow of moved value: `doc`
+</span></code></pre>
+<h2>And the rest</h2>
+<p>That September, I fixed three more crashes in two days:</p>
+<ul>
+<li>A double free, from the main window's close handler deleting the position save timer by hand.</li>
+<li>A crash on exit, from flushing the config through a null pointer.</li>
+<li>Another crash on exit, this one COM-related.</li>
+</ul>
+<p>Then, in October, I fixed a dangling pointer in <code>convert_to_utf8</code>. Here it is, before and after:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#b48ead;">return</span><span style="color:#c0c5ce;"> content.</span><span style="color:#8fa1b3;">ToUTF8</span><span style="color:#c0c5ce;">().</span><span style="color:#8fa1b3;">data</span><span style="color:#c0c5ce;">();          </span><span style="color:#65737e;">// before
+</span><span style="color:#b48ead;">return </span><span style="color:#8fa1b3;">std::string</span><span style="color:#c0c5ce;">(content.</span><span style="color:#8fa1b3;">ToUTF8</span><span style="color:#c0c5ce;">());    </span><span style="color:#65737e;">// after
+</span></code></pre>
+<p><code>ToUTF8()</code> returns a temporary buffer, and <code>.data()</code> points into it, so it looks like it dangles, but it doesn't. A temporary lives until the end of the full expression, and the returned <code>std::string</code> copies the bytes out before then. The "fix" goes through the buffer's implicit <code>const char*</code> conversion and builds the same <code>std::string</code> from the same pointer. I fixed a dangling pointer that wasn't dangling by typing it differently. Welcome to C++, where you can't tell whether or not a line is a bug by reading it.</p>
+<h2>The tooling</h2>
+<p>Paperback's C++ dependencies came from vcpkg: chmlib, lexbor, maddy, Mbed TLS, nlohmann-json, PDFium, pugixml, and wxWidgets. That meant a <code>vcpkg.json</code> with a pinned baseline. One of my first commits, about two weeks in, is "Hardcode a builtin-baseline in vcpkg.json, because apparently we have to do that now." vcpkg itself was a git submodule, which I moved twice in its first two months, from <code>external/vcpkg</code> to <code>vcpkg</code> to <code>vcpkg/bin</code>.</p>
+<p>Three of the dependencies didn't have usable ports, so I maintained my own: chmlib needed two patches, and lexbor and PDFium each needed a hand-written <code>-config.cmake.in</code> before <code>find_package</code> could find them. On Windows, everything was built with the <code>x64-windows-static</code> triplet. That means the static CRT, so every target had to agree on the runtime library, which meant this:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">set(CMAKE_MSVC_RUNTIME_LIBRARY &quot;MultiThreaded$&lt;$&lt;CONFIG:Debug&gt;:Debug&gt;&quot;)
+</span></code></pre>
+<p>On top of that, clang-tidy ran on every compile if you had it installed, and until October 2025, so did building the release zip and the installer. 59 of my 608 C++-era commits mention CMake, vcpkg, clang, or the compiler. That's about one in ten.</p>
+<p>Then there was Poco. EPUBs are zip files, and Paperback read them with Poco's zip library, on top of a <code>std::ifstream</code>. Bookshare's EPUBs wouldn't open at all, because somewhere in opening the archive, Poco left the file stream's error bit set, and reading <code>container.xml</code> failed. The fix was one line, <code>fp.clear()</code>, in a commit titled "Fix reading bookshare epubs by calling fp.clear() (why does this work exactly?)", under a comment that ends:</p>
+<blockquote>
+<p>This seems like a bug in Poco to me, but I just work here.</p>
+</blockquote>
+<p>The book that finally did it opened fine in 7-Zip and failed in Paperback with "Failed to seek on input stream". I didn't go looking for another magic line. I replaced Poco's zip support with the one built into wxWidgets the next day, in a commit that calls it crappy, and a month later, Poco was gone completely.</p>
+<p>In Rust, all of that is Cargo. Dependencies are a line in <code>Cargo.toml</code>, and formatting, linting, and tests are <code>cargo fmt</code>, <code>cargo clippy</code>, and <code>cargo test</code>. On the day of the rewrite, I made the binary about 400 KB smaller by turning off features I didn't need and swapping <code>reqwest</code> for <code>ureq</code>.</p>
+<p>My CI ran Clippy for months, printed around 800 warnings every single time, and passed anyway, because I'd never told it to fail. I finally made it fail in August 2026, which meant first fixing the 108 warnings it would now refuse to let through.</p>
+<h2>The rewrite</h2>
+<p>Most of this was done by hand. I didn't have Claude Code yet when I started: my first commit with Claude as a co-author is from December 30, 2025, five weeks after the rewrite began, and even after that, it shows up on a handful of commits. There was still some AI in it. I talked things through with ChatGPT, and that's how I found out about <a href="https://cxx.rs">cxx</a>, the crate that let the C++ half and the Rust half of Paperback call each other while both of them existed.</p>
+<p>Before the rewrite, Paperback was about 11,500 lines of C++, in 56 files. The first step was the commit "Rewrote the core of Paperback in Rust as a static library!", on November 23, 2025. It changed 108 files, adding 10,198 lines and removing 6,774. Every parser moved to Rust in that one commit: EPUB, PDF, CHM, DOCX, PPTX, ODT, ODP, FB2, HTML, Markdown, and plain text, along with the update checker and part of the config handling.</p>
+<p>The C++ side called into all of it through an 835-line <code>cxx</code> bridge, which mostly looks like this:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">#[</span><span style="color:#bf616a;">cxx</span><span style="color:#c0c5ce;">::</span><span style="color:#bf616a;">bridge</span><span style="color:#c0c5ce;">]
+</span><span style="color:#b48ead;">pub mod </span><span style="color:#c0c5ce;">ffi {
+</span><span style="color:#c0c5ce;">	</span><span style="color:#b48ead;">extern </span><span style="color:#c0c5ce;">&quot;</span><span style="color:#a3be8c;">Rust</span><span style="color:#c0c5ce;">&quot; {
+</span><span style="color:#c0c5ce;">		</span><span style="color:#b48ead;">type </span><span style="color:#c0c5ce;">ConfigManager;
+</span><span style="color:#c0c5ce;">		</span><span style="color:#b48ead;">fn </span><span style="color:#8fa1b3;">config_manager_new</span><span style="color:#c0c5ce;">() -&gt; Box&lt;ConfigManager&gt;;
+</span><span style="color:#c0c5ce;">		</span><span style="color:#b48ead;">fn </span><span style="color:#8fa1b3;">config_manager_get_string</span><span style="color:#c0c5ce;">(</span><span style="color:#bf616a;">manager</span><span style="color:#c0c5ce;">: &amp;ConfigManager, </span><span style="color:#bf616a;">key</span><span style="color:#c0c5ce;">: &amp;</span><span style="color:#b48ead;">str</span><span style="color:#c0c5ce;">, </span><span style="color:#bf616a;">default_value</span><span style="color:#c0c5ce;">: &amp;</span><span style="color:#b48ead;">str</span><span style="color:#c0c5ce;">) -&gt; String;
+</span><span style="color:#c0c5ce;">		</span><span style="color:#b48ead;">fn </span><span style="color:#8fa1b3;">config_manager_set_string</span><span style="color:#c0c5ce;">(</span><span style="color:#bf616a;">manager</span><span style="color:#c0c5ce;">: &amp;</span><span style="color:#b48ead;">mut</span><span style="color:#c0c5ce;"> ConfigManager, </span><span style="color:#bf616a;">key</span><span style="color:#c0c5ce;">: &amp;</span><span style="color:#b48ead;">str</span><span style="color:#c0c5ce;">, </span><span style="color:#bf616a;">value</span><span style="color:#c0c5ce;">: &amp;</span><span style="color:#b48ead;">str</span><span style="color:#c0c5ce;">);
+</span><span style="color:#c0c5ce;">		</span><span style="color:#65737e;">// ...
+</span><span style="color:#c0c5ce;">	}
+</span><span style="color:#c0c5ce;">}
+</span></code></pre>
+<p><code>cxx</code> generates the C++ header from that, so a Rust <code>&amp;str</code> shows up in C++ as <code>rust::Str</code>, <code>String</code> as <code>rust::String</code>, and <code>Box&lt;ConfigManager&gt;</code> as <code>rust::Box&lt;ConfigManager&gt;</code>, which C++ can hold onto but can't look inside. None of them are <code>wxString</code>, so the C++ side grew helpers like <code>to_wx_string(const rust::String&amp;)</code> and <code>to_wx_array(const rust::Vec&lt;rust::String&gt;&amp;)</code>, and a lot of <code>wxString::FromUTF8(...c_str())</code>.</p>
+<p>The parsers were the easy part. A parser takes a file and gives back text, headings, and links, and it doesn't care what's drawing them, so each one could be ported and checked on its own. Rust also has a <code>zip</code> crate, which has never once needed me to clear its stream by hand.</p>
+<p>The logic in between took about two months, one piece at a time, and the commit log from then is mostly lines like "Move bookmark and link navigation into Rust", "Move note navigation logic into rust", and "Moved search logic for the find dialog into Rust".</p>
+<h2>The interface</h2>
+<p>The part I dreaded was the interface, because there was no clever way to do it. By January 16, 2026, everything left in C++ was interface: 5,231 lines in 25 files. The main window was 1,111 lines, and the dialogs were 1,170 more. Every window, menu, dialog, and keyboard shortcut had to be rebuilt by hand, and every one of them had to work with screen readers exactly the way it did before.</p>
+<p>That day's commit is "Got rid of bridge, make tiny wxDragon app". <a href="https://github.com/AllenDang/wxDragon">wxDragon</a> is Rust bindings for wxWidgets, so Paperback still uses the same native controls as before. Instead of slowly converting the C++ interface, I deleted the bridge and started a new interface from almost nothing, then rebuilt it until it matched the old one.</p>
+<p>That took three weeks and 169 commits, and seven of them credit Claude. The last of the C++ went on February 5, 2026:</p>
+<blockquote>
+<p>Port IPC to Rust, delete the app folder finally! There's still one weird quirk with the window restoration behavior.</p>
+</blockquote>
+<p>That left 44 Rust files and no C++.</p>
+<h2>Everywhere else</h2>
+<p>Once all of Paperback's logic lived in a Rust library, the interface was the only part that cared which platform it was on. Linux came first, in April 2026. Android followed in May, with an app written in Jetpack Compose that calls into the same Rust core through UniFFI, and iOS came twelve days after that, in SwiftUI. Its first commit is titled "Boostrap iOS". macOS builds showed up in June.</p>
+<h2>Rust didn't fix everything</h2>
+<p>The first iOS builds crashed every time you opened a file. Paperback's config manager keeps its data in a <code>RefCell</code>, which checks borrows at run time instead of compile time, and four of its methods did roughly this:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#b48ead;">let</span><span style="color:#c0c5ce;"> data = </span><span style="color:#bf616a;">self</span><span style="color:#c0c5ce;">.data.</span><span style="color:#96b5b4;">borrow</span><span style="color:#c0c5ce;">();
+</span><span style="color:#b48ead;">let</span><span style="color:#c0c5ce;"> key = </span><span style="color:#bf616a;">self</span><span style="color:#c0c5ce;">.</span><span style="color:#96b5b4;">get_doc_key</span><span style="color:#c0c5ce;">(path); </span><span style="color:#65737e;">// borrow_mut() inside, for paths it hasn&#39;t cached yet
+</span></code></pre>
+<p><code>get_doc_key</code> needs a mutable borrow while <code>data</code> is still holding a shared one, so <code>RefCell</code> panics with <code>already borrowed: BorrowMutError</code>.</p>
+<p>At least it panicked in the same place every time.</p>
+<h2>The C++ is still in there</h2>
+<p>Paperback has no C++ left, but wxDragon does. It's three layers: the Rust API, a C shim of about 2,180 hand-written C++ functions in <code>wxdragon-sys</code>, and wxWidgets itself. Paperback's interface goes through all three, so a bug in that shim is a bug in Paperback, and I spent a good chunk of this year in there. I've sent 77 pull requests to wxDragon so far, adding 10,721 lines and removing 4,037.</p>
+<p>The first one went up on February 5, 2026, the same day the last C++ left Paperback. <code>get_value</code> and its friends were handing me strings with null bytes in the middle of them. The shim had a hardcoded 1,024-byte buffer for the result and never grew it. A week later, I fixed the rest of the string getters that had the same problem.</p>
+<p>Some of them were features Paperback needed. <code>Sound::from_data</code> plays a WAV that's already in memory, so Paperback can <code>include_bytes!</code> its sounds instead of writing them to a temp folder and loading them from there, which is what it did before. <code>on_char_hook</code> gets you keys a focused control would otherwise swallow. Sliders now take Up and Page Up to mean "more" on Windows too. Dialogs too big for the screen scroll now. Windows that draw themselves can describe themselves to screen readers on macOS and GTK. And seven new Cargo features turn off parts of wxWidgets you don't use, like printing, TIFF, JPEG, regex, and asserts, which took the <code>simple</code> example from 7.20 MB to 4.51 MB on macOS, or 3.81 MB with another PR on top.</p>
+<p>Once I started reading the shim properly, I kind of lost it. I opened 28 pull requests in August, ten of them on August 18 alone, and most of those ten have titles that start with "Fix UB:".</p>
+<ul>
+<li><code>Font::get_weight</code> took the <code>i32</code> wxWidgets gave it and <code>mem::transmute</code>d it straight into a Rust enum with nine variants. wxWidgets supports any weight from 1 to 1,000. An enum with a discriminant that isn't one of its variants is undefined behavior the moment anything looks at it.</li>
+<li>Five getters got a <code>strdup</code>'d string from C++ and freed it with <code>CString::from_raw</code>, which frees with Rust's allocator, not the C runtime's. One of those call sites had a comment right above it saying "the C side hands us a strdup'd string".</li>
+<li>Some types had an <code>unsafe impl Send</code> and <code>Sync</code> that nothing justified. Removing those was a breaking change.</li>
+</ul>
+<p>The worst was the event dispatcher. It iterated over a <code>std::vector</code> of closures with a range-based <code>for</code>, calling into Rust for each one. Rust handlers are allowed to call <code>unbind()</code> on the widget that's dispatching them, which <code>erase</code>s from that same vector, or <code>bind()</code>, which can <code>push_back</code> and reallocate it. Unbinding also dropped the <code>Box</code> holding the closure right away, while that closure was still running. And all of that is reachable from safe Rust, with the usual way to make a handler that only runs once:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#b48ead;">let</span><span style="color:#c0c5ce;"> cell = Rc::new(Cell::new(EventToken::</span><span style="color:#d08770;">INVALID_TOKEN</span><span style="color:#c0c5ce;">));
+</span><span style="color:#b48ead;">let </span><span style="color:#c0c5ce;">(b, c) = (button, cell.</span><span style="color:#96b5b4;">clone</span><span style="color:#c0c5ce;">());
+</span><span style="color:#c0c5ce;">cell.</span><span style="color:#96b5b4;">set</span><span style="color:#c0c5ce;">(button.</span><span style="color:#96b5b4;">on_click</span><span style="color:#c0c5ce;">(</span><span style="color:#b48ead;">move </span><span style="color:#c0c5ce;">|_| { b.</span><span style="color:#96b5b4;">unbind</span><span style="color:#c0c5ce;">(c.</span><span style="color:#96b5b4;">get</span><span style="color:#c0c5ce;">()); }));
+</span></code></pre>
+<p>The fix dispatches from a copy of the list, skips handlers that got unbound partway through, and holds off on dropping closures until the outermost dispatch has unwound.</p>
+<p>This one is from <code>DataViewListCtrl</code>:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#b48ead;">static thread_local</span><span style="color:#c0c5ce;"> wxString g_text_value_buffer;
+</span><span style="color:#65737e;">// ...
+</span><span style="color:#c0c5ce;">g_text_value_buffer = ctrl-&gt;</span><span style="color:#8fa1b3;">GetTextValue</span><span style="color:#c0c5ce;">(row, col);
+</span><span style="color:#b48ead;">return</span><span style="color:#c0c5ce;"> g_text_value_buffer.</span><span style="color:#8fa1b3;">utf8_str</span><span style="color:#c0c5ce;">().</span><span style="color:#8fa1b3;">data</span><span style="color:#c0c5ce;">();
+</span></code></pre>
+<p>Remember my <code>convert_to_utf8</code> that turned out to be fine? This is the same line, and this one isn't fine. On Windows and macOS, <code>wxString</code> is wide, so <code>utf8_str()</code> converts into a new buffer that it owns. The <code>thread_local</code> keeps the UTF-16 string alive, but not the UTF-8 copy, and this time the pointer is the return value, so the buffer is freed at the end of the <code>return</code> statement, before the caller ever sees it.</p>
+<p>A Rust panic also can't unwind through wxWidgets' C++ frames, so any panic in a callback used to abort the whole app, unsaved work and all. 83 <code>extern "C"</code> functions now run their callbacks inside <code>catch_unwind</code>, and return a harmless default instead.</p>
+<p>And <code>Window</code> could do what my old tabs did. One you got from a safe API like <code>notebook.get_page(0)</code> could outlive the window it pointed to. Remove the page, destroy it, call <code>set_label</code> on your old <code>Window</code> after the next idle, and wxWidgets calls <code>SetLabel</code> on a deleted object. Now <code>Window</code> goes through the same handle registry as the concrete widget types, which gets invalidated on <code>wxEVT_DESTROY</code>.</p>
+<p>All together, that's 14 pull requests fixing undefined behavior or use of freed memory, and 6 fixing leaks. From November on, I did them with Claude Code, and those PRs say so.</p>
+<p>The longer-term fix is to stop writing the shim by hand. I counted the shim's function bodies: 72% of them are the same few lines, cast the handle, check for null, convert the arguments, call one method, convert the result. Those had drifted, too. The first eight files I looked at had three different ideas of what a null parent means, and two of what a null string means. So the mechanical ones now get generated at build time from short spec files, with <code>winnow</code> parsing the specs and <code>minijinja</code> writing the C++. Eight widgets have been converted so far, and nine more are in review.</p>
+<h2>Today</h2>
+<p>Paperback is 503 Rust files now. The only header in the whole repo is <code>PaperbackBridgingHeader.h</code>, and that's for Swift.</p>
+<p>I rewrote Paperback in Rust to get away from C++ memory bugs, and it worked: I haven't written a use-after-free in it since. I just spent the rest of the year fixing them in the C++ underneath it instead.</p>
+
+</article>
+	</main>
+	<footer class="site-footer">
+		<div class="wrap">
+			<ul>
+				<li><a href="/rss.xml">RSS feed</a></li>
+				<li><a href="https://github.com/trypsynth/quin.fyi">Source code</a></li>
+			</ul>
+			<p>Posts are licensed CC BY 4.0. The site's code is MIT licensed.</p>
+		</div>
+	</footer>
+</body>
+</html>
+
