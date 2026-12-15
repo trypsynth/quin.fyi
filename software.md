@@ -113,6 +113,34 @@ Run `txt2img` followed by the text in quotes. It saves `image.png` unless you gi
 
 [Source code](https://github.com/trypsynth/txt2img)
 
+## macOS
+
+These run on Apple Silicon and Intel Macs, and work well with VoiceOver.
+
+### EqualPhoto
+
+Give sighted people the same protection from sensitive content that Apple gives blind people. Open, drop, or paste an image, and EqualPhoto puts a black bar over every face, person, animal, barcode, and line of text it finds, then tells you it can't display the image because it may contain sensitive content. There are four sensitivity levels, from Lenient up to Cupertino, which blacks out the whole image. [Why I made it](/posts/equalphoto.html).
+
+macOS 14 or later. Unzip the download and open EqualPhoto.
+
+<ul data-download-repo="equalphoto">
+<li><a href="https://github.com/trypsynth/EqualPhoto/releases/latest/download/EqualPhoto.zip">EqualPhoto for macOS</a></li>
+</ul>
+
+[Source code](https://github.com/trypsynth/EqualPhoto)
+
+### MacDirStat
+
+See what's taking up space on your Mac, in the spirit of WinDirStat on Windows. Pick a drive, press Go, and MacDirStat shows a tree of everything on it, sorted by size.
+
+macOS 15 or later. Unzip the download and move MacDirStat to your Applications folder. To scan everything, give it Full Disk Access in System Settings, under Privacy & Security. Without it, protected folders show as empty.
+
+<ul data-download-repo="macdirstat">
+<li><a href="https://github.com/trypsynth/MacDirStat/releases/latest/download/MacDirStat.zip">MacDirStat for macOS</a></li>
+</ul>
+
+[Source code](https://github.com/trypsynth/MacDirStat)
+
 ## Windows utilities
 
 ### Fastwin
