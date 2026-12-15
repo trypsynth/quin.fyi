@@ -1,0 +1,16 @@
+---
+layout: default.liquid
+title: Posts
+permalink: /posts
+description: Everything I've written, newest first.
+---
+<h1>Posts</h1>
+{% if collections.posts.pages.size > 0 %}
+<ul class="post-list">
+	{% for post in collections.posts.pages %}
+	{% include "post-item.liquid" %}
+	{% endfor %}
+</ul>
+{% else %}
+<p>Nothing here yet.</p>
+{% endif %}

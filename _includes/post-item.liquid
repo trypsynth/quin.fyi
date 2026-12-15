@@ -1,0 +1,1 @@
+<li><a href="/{{ post.permalink }}">{{ post.title }}</a>{% if post.published_date %} <time datetime="{{ post.published_date | date: "%Y-%m-%d" }}">{{ post.published_date | date: "%B %-d, %Y" }}</time>{% else %} (draft){% endif %}</li>

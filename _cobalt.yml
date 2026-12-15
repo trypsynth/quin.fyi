@@ -5,8 +5,8 @@ site:
   data:
     nav:
       - [Home, "/"]
+      - [Posts, "/posts"]
       - [Software, "/software"]
-      - [About, "/about"]
 posts:
   title: quin.fyi
   description: Quin Gillespie's blog.
