@@ -38,6 +38,12 @@ fn main() {
 
 As I arrow down through that, NVDA reads each line and plays a tone whose pitch depends on how far indented the line is. The `println!` gets the highest pitch, and the closing braces walk back down through the same pitches I heard on the way up. The tone plays *while* NVDA's speaking the line, which is a fairly important detail if you'd like this to sound even remotely pleasant.
 
+A few people asked what all of this actually sounds like, so here's a couple of minutes of me going through an `fmt::Debug` impl in [libhlp](https://github.com/accessware/libhlp), at two different speech rates, and explaining a couple of things along the way:
+
+<audio controls preload="none" src="/audio/what-code-sounds-like.mp3" aria-label="Audio demo: reading code with a screen reader"></audio>
+
+If the player doesn't work for you, you can [download the recording](/audio/what-code-sounds-like.mp3) instead.
+
 ## What I see
 
 If I stop and picture `doc.get()` in my head, it's in braille. I do the same thing with math. You can read me an equation over the phone and I'll sit there working it out in braille in my head, despite neither of us having touched a piece of braille in the process.
