@@ -72,6 +72,9 @@
 </span><span style="color:#c0c5ce;">}
 </span></code></pre>
 <p>As I arrow down through that, NVDA reads each line and plays a tone whose pitch depends on how far indented the line is. The <code>println!</code> gets the highest pitch, and the closing braces walk back down through the same pitches I heard on the way up. The tone plays <em>while</em> NVDA's speaking the line, which is a fairly important detail if you'd like this to sound even remotely pleasant.</p>
+<p>A few people asked what all of this actually sounds like, so here's a couple of minutes of me going through an <code>fmt::Debug</code> impl in <a href="https://github.com/accessware/libhlp">libhlp</a>, at two different speech rates, and explaining a couple of things along the way:</p>
+<p><audio controls preload="none" src="/audio/what-code-sounds-like.mp3" aria-label="Audio demo: reading code with a screen reader"></audio></p>
+<p>If the player doesn't work for you, you can <a href="/audio/what-code-sounds-like.mp3">download the recording</a> instead.</p>
 <h2>What I see</h2>
 <p>If I stop and picture <code>doc.get()</code> in my head, it's in braille. I do the same thing with math. You can read me an equation over the phone and I'll sit there working it out in braille in my head, despite neither of us having touched a piece of braille in the process.</p>
 <p>For the braille nerds among you, it's six-dot braille, mostly English Braille, American Edition (EBAE) and Nemeth, with Unified English Braille (UEB) parentheses, square brackets, and braces. For everyone else, I should probably explain how I managed to need three braille codes to call a function that takes no arguments.</p>
