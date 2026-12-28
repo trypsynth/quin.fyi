@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	
+	
+	<title>MacDirStat Support &ndash; quin.fyi</title>
+	
+	<meta name="description" content="Help with MacDirStat, a disk usage app for the Mac." />
+	<meta name="color-scheme" content="light dark" />
+	<link rel="stylesheet" href="/css/site.css" />
+	<link rel="alternate" type="application/rss+xml" title="quin.fyi" href="/rss.xml" />
+	<link rel="alternate" type="application/feed+json" title="quin.fyi" href="/feed.json" />
+</head>
+<body>
+	<header class="site-header">
+		<div class="wrap">
+			<a class="brand" href="/">quin.fyi</a>
+			<nav class="site-nav" aria-label="Main">
+				<ul>
+					
+					
+					
+						
+						
+							<li><a href="/">Home</a></li>
+						
+					
+						
+						
+							<li><a href="/posts">Posts</a></li>
+						
+					
+						
+						
+							<li><a href="/software">Software</a></li>
+						
+					
+				</ul>
+			</nav>
+		</div>
+	</header>
+	<main>
+
+<h1>MacDirStat Support</h1>
+<p>MacDirStat shows what's taking up space on your Mac. This page covers version 1.1 and later, which needs macOS 15 or later.</p>
+<h2>Contact</h2>
+<p>Found a bug, or need help? Email me at <a href="mailto:trypsynth@gmail.com">trypsynth@gmail.com</a>. Please include your macOS version and your MacDirStat version, which is in the MacDirStat menu under About MacDirStat.</p>
+<h2>Getting started</h2>
+<ol>
+<li>Open MacDirStat and select a drive, or press Command+O to choose any folder.</li>
+<li>Press Scan. The Mac App Store version asks you to confirm a drive the first time you scan it.</li>
+<li>Explore the results, which start with the largest items. Right Arrow opens a folder, and Left Arrow closes it.</li>
+</ol>
+<p>There's more in the app, in the Help menu under MacDirStat Help.</p>
+<h2>Keyboard shortcuts</h2>
+<ul>
+<li>Command+O: open a folder</li>
+<li>Command+R: scan again</li>
+<li>Command+Period: stop a scan</li>
+<li>Command+F: search by name</li>
+<li>Command+Left Bracket: go back to your drives and folders</li>
+<li>Shift+Command+R: show the selected item in Finder</li>
+<li>Option+Command+C: copy the selected item's path</li>
+<li>Shift+Command+E: save everything to a CSV file</li>
+</ul>
+<h2>Common questions</h2>
+<h3>Why do some folders say "No access"?</h3>
+<p>macOS keeps some folders private, such as the ones that hold your Mail and Messages. MacDirStat marks them instead of pretending they're empty, and leaves them out of its totals.</p>
+<p>If you have the version from GitHub, you can include most of them by turning on MacDirStat in System Settings, under Privacy &amp; Security, Full Disk Access. The Mac App Store version can only read what you choose, and Full Disk Access doesn't change that.</p>
+<h3>Why is the total less than the used space macOS shows?</h3>
+<p>macOS also counts things a scan can't see, such as snapshots, other system volumes, and folders marked "No access."</p>
+<h3>If I delete something, will I get back the size it shows?</h3>
+<p>Not always. Copies of a file on the same drive can share storage, but MacDirStat lists each one at its full size. Snapshots can also hold on to deleted files for a while.</p>
+<h3>Can MacDirStat delete files?</h3>
+<p>No. It never changes or deletes what it scans. Use Show in Finder to go to an item, and delete it there.</p>
+<h3>Will it download my iCloud files?</h3>
+<p>No. Files that are only in the cloud are listed as "In the cloud," and stay there.</p>
+<h2>Privacy</h2>
+<p>MacDirStat doesn't collect anything. Read the <a href="/macdirstat/privacy">privacy policy</a>.</p>
+
+	</main>
+	<footer class="site-footer">
+		<div class="wrap">
+			<ul>
+				<li><a href="/rss.xml">RSS feed</a></li>
+				<li><a href="https://github.com/trypsynth/quin.fyi">Source code</a></li>
+			</ul>
+			<p>Posts are licensed CC BY 4.0. The site's code is MIT licensed.</p>
+		</div>
+	</footer>
+</body>
+</html>
+
