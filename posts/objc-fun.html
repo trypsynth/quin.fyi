@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	
+	
+	<title>Having entirely too much fun with the Objective-C runtime &ndash; quin.fyi</title>
+	
+	<meta name="description" content="I wanted to use Apple's Japanese braille translator without VoiceOver and ended up making fake Objective-C objects and executing machine code I wrote by hand." />
+	<meta name="color-scheme" content="light dark" />
+	<link rel="stylesheet" href="/css/site.css" />
+	<link rel="alternate" type="application/rss+xml" title="quin.fyi" href="/rss.xml" />
+	<link rel="alternate" type="application/feed+json" title="quin.fyi" href="/feed.json" />
+</head>
+<body>
+	<header class="site-header">
+		<div class="wrap">
+			<a class="brand" href="/">quin.fyi</a>
+			<nav class="site-nav" aria-label="Main">
+				<ul>
+					
+					
+					
+						
+						
+							<li><a href="/">Home</a></li>
+						
+					
+						
+						
+							<li><a href="/posts">Posts</a></li>
+						
+					
+						
+						
+							<li><a href="/software">Software</a></li>
+						
+					
+				</ul>
+			</nav>
+		</div>
+	</header>
+	<main>
+
+<article>
+	<header>
+		<h1>Having entirely too much fun with the Objective-C runtime</h1>
+		
+		<p class="meta"><time datetime="2026-12-28">December 28, 2026</time></p>
+		
+	</header>
+	<p>I've been poking around in <code>/System/Library/ScreenReader/BrailleTables</code> because I wanted to use the Japanese braille translator that ships with VoiceOver without actually running VoiceOver. It's a private bundle with no documentation, so I'd assumed Apple would make it difficult (if not impossible) to load from my own program.</p>
+<p>I figured I'd try it with JavaScript for Automation first, since <code>osascript</code> has an Objective-C bridge and is already on everybody's Mac:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#bf616a;">ObjC</span><span style="color:#c0c5ce;">.</span><span style="color:#8fa1b3;">import</span><span style="color:#c0c5ce;">(&#39;</span><span style="color:#a3be8c;">Foundation</span><span style="color:#c0c5ce;">&#39;);
+</span><span style="color:#b48ead;">var </span><span style="color:#c0c5ce;">path = &#39;</span><span style="color:#a3be8c;">/System/Library/ScreenReader/BrailleTables/AppleBrailleTranslator.brailletable</span><span style="color:#c0c5ce;">&#39;;
+</span><span style="color:#b48ead;">var </span><span style="color:#bf616a;">bundle </span><span style="color:#c0c5ce;">= </span><span style="color:#bf616a;">$</span><span style="color:#c0c5ce;">.NSBundle.</span><span style="color:#8fa1b3;">bundleWithPath</span><span style="color:#c0c5ce;">(path);
+</span><span style="color:#bf616a;">bundle</span><span style="color:#c0c5ce;">.load;
+</span><span style="color:#b48ead;">var </span><span style="color:#bf616a;">t </span><span style="color:#c0c5ce;">= </span><span style="color:#bf616a;">bundle</span><span style="color:#c0c5ce;">.principalClass.alloc.init;
+</span><span style="color:#bf616a;">t</span><span style="color:#c0c5ce;">.</span><span style="color:#8fa1b3;">setActiveTable</span><span style="color:#c0c5ce;">(</span><span style="color:#bf616a;">$</span><span style="color:#c0c5ce;">(&#39;</span><span style="color:#a3be8c;">ja</span><span style="color:#c0c5ce;">&#39;));
+</span><span style="color:#bf616a;">ObjC</span><span style="color:#c0c5ce;">.</span><span style="color:#8fa1b3;">unwrap</span><span style="color:#c0c5ce;">(</span><span style="color:#bf616a;">t</span><span style="color:#c0c5ce;">.</span><span style="color:#8fa1b3;">textForPrintBrailleModeLocations</span><span style="color:#c0c5ce;">(</span><span style="color:#bf616a;">$</span><span style="color:#c0c5ce;">(&#39;</span><span style="color:#a3be8c;">⠶⠏⠪⠶</span><span style="color:#c0c5ce;">&#39;), </span><span style="color:#d08770;">0</span><span style="color:#c0c5ce;">, </span><span style="color:#d08770;">null</span><span style="color:#c0c5ce;">));
+</span></code></pre>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">（ねこ）
+</span></code></pre>
+<p>That's "neko" (cat) in parentheses. I then wrote essentially the same thing in Objective-C, compiled it, and ran it without explicitly signing it. That worked too.</p>
+<p>And, because I'm me, that got me interested in what else I could do with the Objective-C runtime.</p>
+<h2>Making a cat without allocating one</h2>
+<p>Ordinary Objective-C objects start with an <code>isa</code> field, which the runtime uses to determine their class. I wanted to see if I could put a class pointer at the beginning of a C struct and convince the runtime that it was an object:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">@interface Cat : NSObject { @public int lives; }
+</span><span style="color:#c0c5ce;">- (void)speak;
+</span><span style="color:#c0c5ce;">@end
+</span><span style="color:#c0c5ce;">@implementation Cat
+</span><span style="color:#c0c5ce;">- (void)speak { printf(&quot;meow (%d lives, a %s)\n&quot;, lives, object_getClassName(self)); }
+</span><span style="color:#c0c5ce;">@end
+</span><span style="color:#c0c5ce;">
+</span><span style="color:#c0c5ce;">int main() {
+</span><span style="color:#c0c5ce;">    struct { void *isa; int lives; } cat = { (__bridge void *)[Cat class], 9 };
+</span><span style="color:#c0c5ce;">    [(__bridge Cat *)&amp;cat speak];
+</span><span style="color:#c0c5ce;">}
+</span></code></pre>
+<p>Instead of allocating a <code>Cat</code> with <code>[Cat new]</code>, I'm initializing a struct on the stack and casting its address to <code>Cat *</code>:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">meow (9 lives, a Cat)
+</span></code></pre>
+<p>Both the method call and the access to the <code>lives</code> ivar worked. I wouldn't expect reference counting to work on this thing, though.</p>
+<h2>What happens on arm64e?</h2>
+<p>Most third-party Apple Silicon binaries are built for <code>arm64</code>, whereas a lot of Apple's own code is built for <code>arm64e</code>. The latter uses pointer authentication, which stores an authentication code in otherwise unused pointer bits. I compiled the cat again, this time for <code>arm64e</code>:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">clang -arch arm64e cat.m -o cat
+</span></code></pre>
+<p>Running the resulting binary gave me this:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">EXC_BAD_ACCESS (SIGBUS)
+</span><span style="color:#c0c5ce;">EXC_ARM_PAC_FAIL
+</span></code></pre>
+<p>The crash was in <code>objc_msgSend</code>. On <code>arm64e</code>, the runtime expects the <code>isa</code> to be authenticated, and the pointer I'd stuffed into the struct didn't have the appropriate signature. My original <code>arm64</code> binary still worked just fine, since the runtime wasn't expecting an authenticated class pointer in the first place.</p>
+<h2>2 + 2 = 5</h2>
+<p>Since Objective-C lets you replace method implementations at runtime, I thought it'd be fun to replace <code>intValue</code> on the concrete class Foundation uses for <code>@4</code>:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">Class cls = object_getClass(@4);
+</span><span style="color:#c0c5ce;">Method m = class_getInstanceMethod(cls, @selector(intValue));
+</span><span style="color:#c0c5ce;">int (*real)(id, SEL) = (void *)method_getImplementation(m);
+</span><span style="color:#c0c5ce;">method_setImplementation(m, imp_implementationWithBlock(^int(id n) {
+</span><span style="color:#c0c5ce;">    int v = real(n, @selector(intValue));
+</span><span style="color:#c0c5ce;">    return v == 4 ? 5 : v;
+</span><span style="color:#c0c5ce;">}));
+</span><span style="color:#c0c5ce;">printf(&quot;2 + 2 = %d\n&quot;, [@(2 + 2) intValue]);
+</span></code></pre>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">2 + 2 = 5
+</span></code></pre>
+<p>I haven't actually broken arithmetic, unfortunately. I've just broken <code>intValue</code> on a particular class of <code>NSNumber</code> for which it would normally return 4. I'm sure this would be great fun to debug if somebody did it in a sufficiently large application.</p>
+<h2>Where is my cat?</h2>
+<p>Foundation does something rather weird with short strings. Consider the following:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">NSMutableString *name = [@&quot;ca&quot; mutableCopy];
+</span><span style="color:#c0c5ce;">[name appendString:@&quot;t&quot;];
+</span><span style="color:#c0c5ce;">NSString *cat = [name copy];
+</span><span style="color:#c0c5ce;">printf(&quot;it is a %s\n&quot;, object_getClassName(cat));
+</span><span style="color:#c0c5ce;">printf(&quot;and it lives at %p\n&quot;, (__bridge void *)cat);
+</span></code></pre>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">it is a NSTaggedPointerString
+</span><span style="color:#c0c5ce;">and it lives at 0xb61e997b650b062c
+</span></code></pre>
+<p>There's no string allocation for that pointer to point to. The string is encoded in the pointer itself. Tagged pointers are also obfuscated using a per-process random value, so running the same executable twice more gave me these:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">0x937db9768c3d0b83
+</span><span style="color:#c0c5ce;">0xaa334899c59fa74b
+</span></code></pre>
+<p>All three are the string "cat".</p>
+<h2>NSExpression</h2>
+<p>I'd used <code>NSPredicate</code> before, but somehow I'd never really played with <code>NSExpression</code>. Turns out you can call Objective-C methods from a string. So I made myself a little command-line expression evaluator:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">NSExpression *e = [NSExpression expressionWithFormat:argv[1]];
+</span><span style="color:#c0c5ce;">id r = [e expressionValueWithObject:nil context:nil];
+</span></code></pre>
+<p>For example, this gets the operating system version:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">FUNCTION(FUNCTION(CAST(&#39;NSProcessInfo&#39;, &#39;Class&#39;), &#39;processInfo&#39;), &#39;operatingSystemVersionString&#39;)
+</span></code></pre>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">Version 27.2.1 (Build 26B131)
+</span></code></pre>
+<p>Then I tried calling <code>length</code> on a string:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">FUNCTION(&#39;meow&#39;, &#39;length&#39;)
+</span></code></pre>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">Killed: 9
+</span></code></pre>
+<p>The crash report showed a <code>SIGKILL</code> originating in a function called <code>_predicateSecurityAction</code>.</p>
+<p>I tried a bunch of other selectors. <code>uppercaseString</code>, <code>lowercaseString</code>, <code>stringByAppendingString:</code>, <code>count</code>, <code>copy</code>, <code>description</code>, and <code>valueForKey:</code> all worked. <code>length</code>, <code>intValue</code>, <code>hash</code>, <code>superclass</code>, <code>init</code>, <code>new</code>, <code>alloc</code>, <code>release</code>, and <code>performSelector:</code> all got the process killed. There appears to be an allowlist, although I haven't gone through it exhaustively.</p>
+<p>I was particularly interested in <code>valueForKey:</code>, since key-value coding can access instance variables directly. I made a class with a private ivar and no getter and tried evaluating a predicate against it:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">@interface Vault : NSObject { @private NSString *_secret; }
+</span><span style="color:#c0c5ce;">@end
+</span><span style="color:#c0c5ce;">// ... _secret is set to @&quot;tuna&quot; in init ...
+</span><span style="color:#c0c5ce;">
+</span><span style="color:#c0c5ce;">NSPredicate *p = [NSPredicate predicateWithFormat:@&quot;secret == &#39;tuna&#39;&quot;];
+</span><span style="color:#c0c5ce;">printf(&quot;the predicate read the private ivar: %d\n&quot;, [p evaluateWithObject:v]);
+</span></code></pre>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">the predicate read the private ivar: 1
+</span></code></pre>
+<p>This is normal KVC behavior, and <code>@private</code> isn't a security boundary. Still, I find it amusing that I can read that ivar from a predicate but can't call <code>length</code> on a string using <code>FUNCTION</code>.</p>
+<h2>Executing some ARM64 instructions</h2>
+<p>At some point I decided to see if I could execute some machine code I'd written by hand. Here's a function that returns 42:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#b48ead;">unsigned int</span><span style="color:#c0c5ce;"> program[] = { </span><span style="color:#d08770;">0x52800540</span><span style="color:#c0c5ce;">, </span><span style="color:#d08770;">0xd65f03c0 </span><span style="color:#c0c5ce;">};   </span><span style="color:#65737e;">// mov w0, #42 ; ret
+</span><span style="color:#b48ead;">void </span><span style="color:#c0c5ce;">*page = </span><span style="color:#8fa1b3;">mmap</span><span style="color:#c0c5ce;">(</span><span style="color:#d08770;">0</span><span style="color:#c0c5ce;">, </span><span style="color:#d08770;">16384</span><span style="color:#c0c5ce;">, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -</span><span style="color:#d08770;">1</span><span style="color:#c0c5ce;">, </span><span style="color:#d08770;">0</span><span style="color:#c0c5ce;">);
+</span><span style="color:#8fa1b3;">memcpy</span><span style="color:#c0c5ce;">(page, program, sizeof program);
+</span><span style="color:#8fa1b3;">mprotect</span><span style="color:#c0c5ce;">(page, </span><span style="color:#d08770;">16384</span><span style="color:#c0c5ce;">, PROT_READ | PROT_EXEC);
+</span><span style="color:#8fa1b3;">sys_icache_invalidate</span><span style="color:#c0c5ce;">(page, sizeof program);
+</span><span style="color:#8fa1b3;">printf</span><span style="color:#c0c5ce;">(&quot;</span><span style="color:#a3be8c;">my hand-written function returned </span><span style="color:#d08770;">%d</span><span style="color:#96b5b4;">\n</span><span style="color:#c0c5ce;">&quot;, ((</span><span style="color:#b48ead;">int </span><span style="color:#c0c5ce;">(*)(</span><span style="color:#b48ead;">void</span><span style="color:#c0c5ce;">))page)());
+</span></code></pre>
+<p>The output was:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">my hand-written function returned 42
+</span></code></pre>
+<p>I couldn't get <code>mmap</code> to give me a page that was both writable and executable, but allocating a writable page and then making it executable with <code>mprotect</code> worked. W^X, apparently, doesn't stop me from doing that.</p>
+<p>I signed the executable with the hardened runtime enabled and tried it again:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">SIGKILL (Code Signature Invalid)
+</span><span style="color:#c0c5ce;">CODESIGNING, Invalid Page
+</span></code></pre>
+<p>The process was killed as soon as it tried to execute my function. With the hardened runtime enabled and no relevant entitlement, I can't just write some instructions into an anonymous page and execute them like I did above. My original executable was fine.</p>
+<p>Anyway, I did get the Japanese braille translator working. That was what I was supposed to be doing in the first place.</p>
+
+</article>
+	</main>
+	<footer class="site-footer">
+		<div class="wrap">
+			<ul>
+				<li><a href="/rss.xml">RSS feed</a></li>
+				<li><a href="https://github.com/trypsynth/quin.fyi">Source code</a></li>
+			</ul>
+			<p>Posts are licensed CC BY 4.0. The site's code is MIT licensed.</p>
+		</div>
+	</footer>
+</body>
+</html>
+
