@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	
+	
+	<title>Imp Support &ndash; quin.fyi</title>
+	
+	<meta name="description" content="Help with Imp, a Mac app that explains Objective-C type encodings." />
+	<meta name="color-scheme" content="light dark" />
+	<link rel="stylesheet" href="/css/site.css" />
+	<link rel="alternate" type="application/rss+xml" title="quin.fyi" href="/rss.xml" />
+	<link rel="alternate" type="application/feed+json" title="quin.fyi" href="/feed.json" />
+</head>
+<body>
+	<header class="site-header">
+		<div class="wrap">
+			<a class="brand" href="/">quin.fyi</a>
+			<nav class="site-nav" aria-label="Main">
+				<ul>
+					
+					
+					
+						
+						
+							<li><a href="/">Home</a></li>
+						
+					
+						
+						
+							<li><a href="/posts">Posts</a></li>
+						
+					
+						
+						
+							<li><a href="/software">Software</a></li>
+						
+					
+				</ul>
+			</nav>
+		</div>
+	</header>
+	<main>
+
+<h1>Imp Support</h1>
+<p>Imp explains Objective-C type encodings, the runtime metadata they come from, and the memory layouts they describe. It needs macOS 15 or later.</p>
+<h2>Contact</h2>
+<p>Found a bug, or need help? Email me at <a href="mailto:trypsynth@gmail.com">trypsynth@gmail.com</a>. Please include your macOS version and your Imp version, which is in the Imp menu under About Imp. If an encoding gives a result you didn't expect, include the encoding too.</p>
+<h2>Getting started</h2>
+<ol>
+<li>Open Imp and paste an encoding into Decode, or choose one of the examples.</li>
+<li>Use Structure to see what each part means, Layout to see its size and padding, and Declarations to get it as Objective-C, C, Rust, or Swift.</li>
+<li>Choose Runtime in the sidebar to find real methods, and press Return on one to decode it.</li>
+</ol>
+<p>There's more in the app, in the Help menu under Imp Help.</p>
+<h2>Keyboard shortcuts</h2>
+<ul>
+<li>Command+1 through Command+4: Decode, Runtime, Compare, and Reference</li>
+<li>Option+Command+1 through Option+Command+3: Structure, Layout, and Declarations</li>
+<li>Command+L: edit the encoding</li>
+<li>Command+K: compare the encoding you're viewing with another one</li>
+<li>Command+F: search, or find in the encoding</li>
+<li>Command+Left Bracket and Command+Right Bracket: go back and forward in Runtime</li>
+<li>Shift+Command+O: open a framework</li>
+<li>Shift+Command+C: copy a report</li>
+</ul>
+<h2>Common questions</h2>
+<h3>Can Imp look inside other apps?</h3>
+<p>No. Runtime only shows what's loaded in Imp itself, which includes a lot of Apple's own frameworks. To load another public framework that comes with macOS, choose Open Framework in the File menu.</p>
+<h3>Why can't I choose Swift or Rust for some encodings?</h3>
+<p>The encoding doesn't have enough in it to write a safe declaration in that language. VoiceOver reads the reason on the button, and it also appears when you hold the pointer over it.</p>
+<h3>Why does it say "Approximate" or "Undetermined"?</h3>
+<p>Encodings leave things out, such as typedef names, packing, and the original types of bitfields. When something is missing, Imp tells you instead of guessing.</p>
+<h3>Does Imp run any of the methods it lists?</h3>
+<p>No. It only reads their names and encodings.</p>
+<h2>Privacy</h2>
+<p>Imp doesn't collect anything. Read the <a href="/imp/privacy">privacy policy</a>.</p>
+
+	</main>
+	<footer class="site-footer">
+		<div class="wrap">
+			<ul>
+				<li><a href="/rss.xml">RSS feed</a></li>
+				<li><a href="https://github.com/trypsynth/quin.fyi">Source code</a></li>
+			</ul>
+			<p>Posts are licensed CC BY 4.0. The site's code is MIT licensed.</p>
+		</div>
+	</footer>
+</body>
+</html>
+
