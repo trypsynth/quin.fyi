@@ -25,7 +25,6 @@ There's more in the app, in the Help menu under MacDirStat Help.
 - Command+O: open a folder
 - Command+R: scan again
 - Command+Period: stop a scan
-- Command+F: search by name
 - Command+Left Bracket: go back to your drives and folders
 - Shift+Command+R: show the selected item in Finder
 - Option+Command+C: copy the selected item's path
